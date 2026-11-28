@@ -244,7 +244,7 @@ class _SalesListState extends State<SalesList> with AppDataRefreshListener {
                 'Registrar Venda',
                 style: TextStyle(
                   color: Colors.white,
-                  fontSize: 16,
+                  fontSize: 18,
                   fontWeight: FontWeight.bold,
                 ),
               ),
