@@ -134,10 +134,6 @@ class _CustomerFormState extends State<CustomerForm> {
                   labelText: 'Nome completo*',
                   hintText: " ",
                   initialValue: customer?.name ?? '',
-                  prefixIcon: const Icon(
-                    Icons.person,
-                    color: Color(0xff1C5631),
-                  ),
                   onSaved: (value) => _formData['nome'] = value,
                   validator: (value) =>
                       validateRequired(value, 'Informe o nome completo.'),
