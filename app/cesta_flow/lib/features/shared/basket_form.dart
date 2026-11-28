@@ -1,6 +1,7 @@
 import 'package:cesta_flow/core/constants/colors/app_colors.dart';
 import 'package:cesta_flow/core/constants/util/input_formatters.dart';
 import 'package:cesta_flow/core/data/local/model/basket_model.dart';
+import 'package:cesta_flow/features/shared/app_text_form_field.dart';
 import 'package:flutter/material.dart';
 
 class BasketForm extends StatefulWidget {
@@ -70,9 +71,9 @@ class _BasketFormState extends State<BasketForm> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 16,
         children: [
-          TextFormField(
+          AppTextFormField(
+            labelText: 'Nome da cesta*',
             controller: _nameController,
-            decoration: const InputDecoration(labelText: 'Nome da cesta *'),
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
                 return 'Informe o nome da cesta';
@@ -80,9 +81,9 @@ class _BasketFormState extends State<BasketForm> {
               return null;
             },
           ),
-          TextFormField(
+          AppTextFormField(
+            labelText: 'Preço*',
             controller: _priceController,
-            decoration: const InputDecoration(labelText: 'Preço *'),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FormatMoney()],
             validator: (value) {
