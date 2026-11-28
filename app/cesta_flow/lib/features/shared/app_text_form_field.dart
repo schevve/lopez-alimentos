@@ -9,9 +9,8 @@ import 'package:flutter/services.dart';
 /// somente leitura...) possa ser alterada em um único lugar:
 /// [AppTextFormField.baseDecoration].
 ///
-/// Com o campo vazio e sem foco, [labelText] fica dentro do campo (ou
-/// [hintText], quando informado). Ao selecionar o campo, ou quando ele já tem
-/// texto, o rótulo sobe para acima da borda, saindo de trás do campo.
+/// [labelText] fica sempre visível acima do campo; [hintText] continua
+/// opcional dentro do input.
 ///
 /// Exemplo de campo editável:
 /// ```dart
@@ -35,9 +34,6 @@ class AppTextFormField extends StatefulWidget {
   static const BorderRadius _borderRadius = BorderRadius.all(
     Radius.circular(20),
   );
-
-  /// Altura reservada acima do campo enquanto o rótulo entra.
-  static const double _labelSlot = 26;
 
   /// Decoração compartilhada por todos os campos do app.
   ///
@@ -137,40 +133,20 @@ class AppTextFormField extends StatefulWidget {
   State<AppTextFormField> createState() => _AppTextFormFieldState();
 }
 
-class _AppTextFormFieldState extends State<AppTextFormField>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _labelController;
-  late final CurvedAnimation _labelAnimation;
+class _AppTextFormFieldState extends State<AppTextFormField> {
   FocusNode? _ownedFocusNode;
-  late String _text;
   bool _focused = false;
 
   FocusNode get _focusNode => widget.focusNode ?? _ownedFocusNode!;
 
-  bool get _showLabel => _focused || _text.trim().isNotEmpty;
-
   @override
   void initState() {
     super.initState();
-    _labelController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 280),
-    );
-    _labelAnimation = CurvedAnimation(
-      parent: _labelController,
-      curve: Curves.easeOutCubic,
-      reverseCurve: Curves.easeInCubic,
-    );
-    _text = widget.controller?.text ?? widget.initialValue ?? '';
     if (widget.focusNode == null) {
       _ownedFocusNode = FocusNode();
     }
     _focused = _focusNode.hasFocus;
     _focusNode.addListener(_handleFocus);
-    widget.controller?.addListener(_handleController);
-    if (_showLabel) {
-      _labelController.value = 1;
-    }
   }
 
   @override
@@ -187,23 +163,12 @@ class _AppTextFormFieldState extends State<AppTextFormField>
       _focused = _focusNode.hasFocus;
       _focusNode.addListener(_handleFocus);
     }
-    if (oldWidget.controller != widget.controller) {
-      oldWidget.controller?.removeListener(_handleController);
-      widget.controller?.addListener(_handleController);
-      if (widget.controller != null) {
-        _text = widget.controller!.text;
-      }
-    }
-    _syncLabelAnimation();
   }
 
   @override
   void dispose() {
     _focusNode.removeListener(_handleFocus);
-    widget.controller?.removeListener(_handleController);
     _ownedFocusNode?.dispose();
-    _labelAnimation.dispose();
-    _labelController.dispose();
     super.dispose();
   }
 
@@ -211,41 +176,13 @@ class _AppTextFormFieldState extends State<AppTextFormField>
     final focused = _focusNode.hasFocus;
     if (focused == _focused) return;
     setState(() => _focused = focused);
-    _syncLabelAnimation();
-  }
-
-  void _handleController() {
-    final text = widget.controller?.text ?? _text;
-    if (text == _text) return;
-    setState(() => _text = text);
-    _syncLabelAnimation();
-  }
-
-  void _handleChanged(String value) {
-    if (widget.controller == null && value != _text) {
-      setState(() => _text = value);
-      _syncLabelAnimation();
-    }
-    widget.onChanged?.call(value);
-  }
-
-  void _syncLabelAnimation() {
-    if (_showLabel) {
-      _labelController.forward();
-    } else {
-      _labelController.reverse();
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     final errorColor = Theme.of(context).colorScheme.error;
-    // `decoration` substitui [baseDecoration] apenas neste campo; hint e
-    // ícones são sempre aplicados por cima. O rótulo interno só permanece
-    // enquanto o campo está vazio e sem foco; no foco ele sobe para fora.
     final resolvedDecoration = (widget.decoration ?? AppTextFormField.baseDecoration)
         .copyWith(
-          labelText: _showLabel ? null : widget.labelText,
           hintText: widget.hintText,
           prefixIcon: widget.prefixIcon,
           suffixIcon: widget.suffixIcon,
@@ -270,60 +207,42 @@ class _AppTextFormFieldState extends State<AppTextFormField>
           : AppColors.greenText,
     );
 
-    final field = TextFormField(
-      controller: widget.controller,
-      initialValue: widget.controller == null ? widget.initialValue : null,
-      focusNode: _focusNode,
-      keyboardType: widget.keyboardType,
-      inputFormatters: widget.inputFormatters,
-      validator: widget.validator,
-      onSaved: widget.onSaved,
-      onChanged: _handleChanged,
-      onFieldSubmitted: widget.onFieldSubmitted,
-      readOnly: widget.readOnly,
-      enabled: widget.enabled,
-      obscureText: widget.obscureText,
-      autofocus: widget.autofocus,
-      maxLines: widget.obscureText ? 1 : widget.maxLines,
-      minLines: widget.minLines,
-      maxLength: widget.maxLength,
-      textCapitalization: widget.textCapitalization,
-      textInputAction: widget.textInputAction,
-      textAlign: widget.textAlign,
-      autovalidateMode: widget.autovalidateMode,
-      decoration: resolvedDecoration,
-    );
-
-    return AnimatedBuilder(
-      animation: _labelAnimation,
-      builder: (context, child) {
-        final t = _labelAnimation.value;
-        final slot = AppTextFormField._labelSlot;
-        return Stack(
-          clipBehavior: Clip.hardEdge,
-          children: [
-            Padding(
-              padding: EdgeInsets.only(left: 16, right: 16, top: (1 - t) * slot),
-              child: IgnorePointer(
-                child: ExcludeSemantics(
-                  excluding: t < 0.5,
-                  child: Text(
-                    widget.labelText,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: labelStyle,
-                  ),
-                ),
-              ),
-            ),
-            Padding(
-              padding: EdgeInsets.only(top: t * slot),
-              child: child,
-            ),
-          ],
-        );
-      },
-      child: field,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 16, right: 16, bottom: 6),
+          child: Text(
+            widget.labelText,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: labelStyle,
+          ),
+        ),
+        TextFormField(
+          controller: widget.controller,
+          initialValue: widget.controller == null ? widget.initialValue : null,
+          focusNode: _focusNode,
+          keyboardType: widget.keyboardType,
+          inputFormatters: widget.inputFormatters,
+          validator: widget.validator,
+          onSaved: widget.onSaved,
+          onChanged: widget.onChanged,
+          onFieldSubmitted: widget.onFieldSubmitted,
+          readOnly: widget.readOnly,
+          enabled: widget.enabled,
+          obscureText: widget.obscureText,
+          autofocus: widget.autofocus,
+          maxLines: widget.obscureText ? 1 : widget.maxLines,
+          minLines: widget.minLines,
+          maxLength: widget.maxLength,
+          textCapitalization: widget.textCapitalization,
+          textInputAction: widget.textInputAction,
+          textAlign: widget.textAlign,
+          autovalidateMode: widget.autovalidateMode,
+          decoration: resolvedDecoration,
+        ),
+      ],
     );
   }
 }
