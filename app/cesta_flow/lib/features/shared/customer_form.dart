@@ -303,7 +303,7 @@ class _CustomerFormState extends State<CustomerForm> {
                   keyboardType: TextInputType.number,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(14),
+                    LengthLimitingTextInputFormatter(kRgMaxDigits),
                     RgInputFormatter(),
                   ],
                   onSaved: (value) => _formData['rg'] = value,

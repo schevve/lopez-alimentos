@@ -1,10 +1,15 @@
 import 'package:cesta_flow/core/constants/util/format_cpf.dart';
 import 'package:flutter/services.dart';
 
+const kRgMaxDigits = 9;
+
 String formatRg(String rawRg) {
   final digits = onlyDigits(rawRg);
   if (digits.isEmpty) return '';
-  return _maskRgDigits(digits);
+  final capped = digits.length > kRgMaxDigits
+      ? digits.substring(0, kRgMaxDigits)
+      : digits;
+  return _maskRgDigits(capped);
 }
 
 String _maskRgDigits(String digits) {
@@ -25,6 +30,9 @@ class RgInputFormatter extends TextInputFormatter {
     TextEditingValue newValue,
   ) {
     final digits = newValue.text;
+    if (digits.length > kRgMaxDigits) {
+      return oldValue;
+    }
     final buffer = StringBuffer();
     var cursor = 0;
     for (var i = 0; i < digits.length; i++) {
