@@ -134,14 +134,16 @@ class _BasketSelectionState extends State<BasketSelection> {
                   child: FilledButton.icon(
                     onPressed: _openBasketRegistration,
                     icon: const Icon(Icons.add_shopping_cart),
-                    label: const Text('Cadastrar nova cesta'),
+                    label: Text(
+                      'Cadastrar nova cesta',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
-                      textStyle: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
