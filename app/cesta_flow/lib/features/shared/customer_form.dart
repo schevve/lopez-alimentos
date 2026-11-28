@@ -212,7 +212,7 @@ class _CustomerFormState extends State<CustomerForm> {
                   labelText: 'Estado *',
                   hintText: _locationsLoading
                       ? 'Carregando...'
-                      : 'Toque e digite para buscar',
+                      : 'Digite para buscar',
                   value: _selectedStateUf,
                   enabled: !_locationsLoading && !_isSubmitting,
                   options: _locations == null
@@ -242,7 +242,7 @@ class _CustomerFormState extends State<CustomerForm> {
                       ? 'Carregando...'
                       : _selectedStateUf == null
                       ? 'Selecione o estado primeiro'
-                      : 'Toque e digite para buscar',
+                      : 'Digite para buscar',
                   value: _selectedStateUf == null ? null : _selectedCity,
                   enabled:
                       !_locationsLoading &&
