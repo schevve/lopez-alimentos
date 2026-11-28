@@ -24,7 +24,6 @@ class ClientesScreen extends StatefulWidget {
 class _ClientesScreenState extends State<ClientesScreen>
     with AppDataRefreshListener {
   static const _verde = Color(0xFF1B4D31);
-  static const _menta = Color(0xFFEEFDF4);
   final _buscaController = TextEditingController();
   late final CustomerRepository _repository;
   List<Customer> _todosClientes = [];
@@ -178,7 +177,7 @@ class _ClientesScreenState extends State<ClientesScreen>
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: _menta,
+    backgroundColor: const Color(0xFFF0FDF4),
     appBar: const TopBar(pagTitle: 'Meus Clientes', showDrawer: true),
     floatingActionButton: MediaQuery.viewInsetsOf(context).bottom > 0
         ? null
@@ -268,12 +267,6 @@ class _ClientesScreenState extends State<ClientesScreen>
     return LayoutBuilder(
             builder: (context, constraints) {
               final largura = constraints.maxWidth;
-              final compacto = largura < 600;
-              final margem = largura < 360
-                  ? 12.0
-                  : compacto
-                  ? 20.0
-                  : 32.0;
               final colunas = largura >= 1700
                   ? 4
                   : largura >= 1200
@@ -288,40 +281,43 @@ class _ClientesScreenState extends State<ClientesScreen>
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
-                  SliverToBoxAdapter(
-                    child: Container(
-                      margin: EdgeInsets.fromLTRB(margem, 16, margem, 12),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: _verde,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: TextField(
-                        controller: _buscaController,
-                        onChanged: (_) => setState(() {}),
-                        decoration: InputDecoration(
-                          hintText: 'Buscar por nome, CPF...',
-                          hintStyle: const TextStyle(
-                            color: Color(0xFF808A84),
-                            fontSize: 18,
-                          ),
-                          fillColor: Colors.white,
-                          filled: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 20,
-                          ),
-                          prefixIcon: const Icon(
-                            Icons.search,
-                            color: _verde,
-                            size: 26,
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(16),
-                            borderSide: BorderSide.none,
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                    sliver: SliverToBoxAdapter(
+                      child: Container(
+                        margin: const EdgeInsets.fromLTRB(0, 0, 0, 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _verde,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: TextField(
+                          controller: _buscaController,
+                          onChanged: (_) => setState(() {}),
+                          decoration: InputDecoration(
+                            hintText: 'Buscar por nome, CPF...',
+                            hintStyle: const TextStyle(
+                              color: Color(0xFF808A84),
+                              fontSize: 18,
+                            ),
+                            fillColor: Colors.white,
+                            filled: true,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 20,
+                            ),
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              color: _verde,
+                              size: 26,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: BorderSide.none,
+                            ),
                           ),
                         ),
                       ),
@@ -330,11 +326,16 @@ class _ClientesScreenState extends State<ClientesScreen>
                   if (clientes.isEmpty)
                     const SliverFillRemaining(
                       hasScrollBody: false,
-                      child: Center(child: Text('Nenhum cliente encontrado.')),
+                      child: Center(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 16),
+                          child: Text('Nenhum cliente encontrado.'),
+                        ),
+                      ),
                     )
                   else
                     SliverPadding(
-                      padding: EdgeInsets.fromLTRB(margem, 20, margem, 112),
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
                       sliver: SliverList.builder(
                         itemCount: linhas,
                         itemBuilder: (context, linha) => Padding(
@@ -392,6 +393,7 @@ class _PaginaRolavel extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: SizedBox(
           height: constraints.maxHeight,
           width: constraints.maxWidth,
