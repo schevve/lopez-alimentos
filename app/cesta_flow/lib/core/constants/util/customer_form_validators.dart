@@ -1,4 +1,5 @@
 import 'package:cesta_flow/core/constants/util/format_cpf.dart';
+import 'package:cesta_flow/core/constants/util/format_rg.dart';
 
 String? validateRequired(String? value, String message) =>
     (value ?? '').trim().isEmpty ? message : null;
@@ -52,7 +53,9 @@ String? validateCpf(String? value) {
 String? validateRg(String? value) {
   final digits = onlyDigits(value);
   if (digits.isEmpty) return null;
-  if (digits.length < 5) return 'Informe um RG válido.';
+  if (digits.length < 5 || digits.length > kRgMaxDigits) {
+    return 'Informe um RG válido.';
+  }
   return null;
 }
 

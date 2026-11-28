@@ -1,3 +1,4 @@
+import 'package:cesta_flow/core/constants/colors/app_colors.dart';
 import 'package:cesta_flow/features/shared/app_text_form_field.dart';
 import 'package:flutter/material.dart';
 
@@ -48,12 +49,21 @@ class _AppDropdownFormFieldState<T> extends State<AppDropdownFormField<T>> {
   final _focusNode = FocusNode();
   bool _editing = false;
   bool _suppressOpen = false;
+  bool _focused = false;
   String _query = '';
 
   @override
   void initState() {
     super.initState();
     _syncDisplayText();
+    _focused = _focusNode.hasFocus;
+    _focusNode.addListener(_handleFocus);
+  }
+
+  void _handleFocus() {
+    final focused = _focusNode.hasFocus;
+    if (focused == _focused) return;
+    setState(() => _focused = focused);
   }
 
   @override
@@ -69,6 +79,7 @@ class _AppDropdownFormFieldState<T> extends State<AppDropdownFormField<T>> {
 
   @override
   void dispose() {
+    _focusNode.removeListener(_handleFocus);
     _textController.dispose();
     _focusNode.dispose();
     super.dispose();
@@ -173,7 +184,6 @@ class _AppDropdownFormFieldState<T> extends State<AppDropdownFormField<T>> {
   }) {
     final errorColor = Theme.of(context).colorScheme.error;
     return AppTextFormField.baseDecoration.copyWith(
-      labelText: widget.labelText,
       hintText: widget.hintText,
       errorText: errorText,
       suffixIcon: IconButton(
@@ -218,10 +228,30 @@ class _AppDropdownFormFieldState<T> extends State<AppDropdownFormField<T>> {
         }
         final showError = field.hasError;
 
+        final labelStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          height: 1.1,
+          color: !widget.enabled
+              ? AppColors.text.withValues(alpha: 0.45)
+              : _focused
+              ? AppColors.primary
+              : AppColors.greenText,
+        );
+
         return Column(
           key: _anchorKey,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 16, right: 16, bottom: 6),
+              child: Text(
+                widget.labelText,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: labelStyle,
+              ),
+            ),
             TextField(
               key: widget.fieldKey,
               controller: _textController,

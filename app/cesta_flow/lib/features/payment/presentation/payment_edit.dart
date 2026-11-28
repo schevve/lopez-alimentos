@@ -1,5 +1,6 @@
 import 'package:cesta_flow/core/app_data_refresh.dart';
 import 'package:cesta_flow/core/constants/colors/app_colors.dart';
+import 'package:cesta_flow/core/constants/util/form_field_hints.dart';
 import 'package:cesta_flow/core/constants/util/format_currency.dart';
 import 'package:cesta_flow/core/constants/util/input_formatters.dart';
 import 'package:cesta_flow/core/data/local/model/customer_model.dart';
@@ -242,16 +243,10 @@ class _PaymentEditState extends State<PaymentEdit> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 4,
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: AppColors.greenText,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
         AppTextFormField(
           controller: controller,
           labelText: labelText,
+          hintText: kFormDateHint,
           keyboardType: TextInputType.datetime,
           inputFormatters: [FormatDate()],
           validator: (value) {
@@ -446,28 +441,15 @@ class _PaymentEditState extends State<PaymentEdit> {
                         showInitials: customer != null,
                         borderColor: AppColors.primary,
                       ),
-                      const Text(
-                        'Data da compra',
-                        style: TextStyle(
-                          color: AppColors.greenText,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
                       AppTextFormField(
                         labelText: 'Data da compra',
                         initialValue: _formatDate(sale.createdAt),
                         readOnly: true,
                       ),
-                      const Text(
-                        'Valor previsto (R\$)',
-                        style: TextStyle(
-                          color: AppColors.greenText,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
                       AppTextFormField(
                         controller: _amountController,
                         labelText: 'Valor previsto *',
+                        hintText: kFormMoneyHint,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),

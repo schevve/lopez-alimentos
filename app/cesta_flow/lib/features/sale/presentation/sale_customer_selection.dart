@@ -133,14 +133,16 @@ class _CustomerSelectionState extends State<CustomerSelection> {
                   child: FilledButton.icon(
                     onPressed: _openCustomerRegistration,
                     icon: const Icon(Icons.person_add_alt_1_rounded),
-                    label: const Text('Cadastrar novo cliente'),
+                    label: Text(
+                      'Cadastrar novo cliente',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
-                      textStyle: const TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),

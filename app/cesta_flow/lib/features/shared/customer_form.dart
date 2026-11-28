@@ -3,8 +3,10 @@ import 'package:cesta_flow/core/constants/data/brazil_locations.dart';
 import 'package:cesta_flow/core/constants/util/customer_form_validators.dart';
 import 'package:cesta_flow/core/constants/util/format_cep.dart';
 import 'package:cesta_flow/core/constants/util/format_cpf.dart';
+import 'package:cesta_flow/core/constants/util/form_field_hints.dart';
 import 'package:cesta_flow/core/constants/util/format_date.dart';
 import 'package:cesta_flow/core/constants/util/format_phone.dart';
+import 'package:cesta_flow/core/constants/util/format_rg.dart';
 import 'package:cesta_flow/core/data/local/model/customer_model.dart';
 import 'package:cesta_flow/features/shared/app_dropdown_form_field.dart';
 import 'package:cesta_flow/features/shared/app_text_form_field.dart';
@@ -13,6 +15,10 @@ import 'package:flutter/services.dart';
 
 class CustomerForm extends StatefulWidget {
   final Customer? customer;
+
+  /// Valores iniciais de localização ao cadastrar um novo cliente.
+  final String? defaultState;
+  final String? defaultCity;
 
   final Future<void> Function(Map<String, dynamic> data) onSubmit;
 
@@ -24,6 +30,8 @@ class CustomerForm extends StatefulWidget {
   const CustomerForm({
     super.key,
     this.customer,
+    this.defaultState,
+    this.defaultCity,
     this.canManageSalesOverride,
     required this.onSubmit,
     required this.buttonText,
@@ -53,23 +61,54 @@ class _CustomerFormState extends State<CustomerForm> {
     _loadLocations();
   }
 
+  @override
+  void didUpdateWidget(covariant CustomerForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final locations = _locations;
+    if (locations == null || widget.customer != null) return;
+    if (widget.defaultState == oldWidget.defaultState &&
+        widget.defaultCity == oldWidget.defaultCity) {
+      return;
+    }
+    setState(() => _resolveLocationSelection(locations));
+  }
+
+  void _resolveLocationSelection(BrazilLocations locations) {
+    final customer = widget.customer;
+    if (customer != null) {
+      _selectedStateUf = locations.resolveStateUf(customer.state);
+      if (_selectedStateUf != null) {
+        final rawCity = customer.city.trim();
+        _selectedCity =
+            locations.resolveCityName(_selectedStateUf!, rawCity) ??
+            (rawCity.isEmpty ? null : rawCity);
+      } else {
+        _selectedCity = null;
+      }
+      return;
+    }
+
+    _selectedStateUf = locations.resolveStateUf(widget.defaultState);
+    if (_selectedStateUf == null) {
+      _selectedCity = null;
+      return;
+    }
+    final rawCity = widget.defaultCity?.trim();
+    _selectedCity = locations.resolveCityName(_selectedStateUf!, rawCity);
+    if (_selectedCity == null &&
+        rawCity != null &&
+        rawCity.isNotEmpty) {
+      _selectedCity = rawCity;
+    }
+  }
+
   void _loadLocations() {
     BrazilLocations.load().then((locations) {
       if (!mounted) return;
-      final customer = widget.customer;
-      String? uf;
-      String? city;
-      if (customer != null) {
-        uf = locations.resolveStateUf(customer.state);
-        if (uf != null) {
-          city = locations.resolveCityName(uf, customer.city);
-        }
-      }
       setState(() {
         _locations = locations;
         _locationsLoading = false;
-        _selectedStateUf = uf;
-        _selectedCity = city;
+        _resolveLocationSelection(locations);
       });
     });
   }
@@ -80,7 +119,7 @@ class _CustomerFormState extends State<CustomerForm> {
     if (locations == null || uf == null) return const [];
 
     final cities = List<String>.from(locations.citiesFor(uf));
-    final legacyCity = widget.customer?.city;
+    final legacyCity = widget.customer?.city ?? widget.defaultCity;
     if (_selectedCity != null && !cities.contains(_selectedCity)) {
       cities.insert(0, _selectedCity!);
     } else if (_selectedCity == null &&
@@ -132,19 +171,15 @@ class _CustomerFormState extends State<CustomerForm> {
               children: [
                 AppTextFormField(
                   labelText: 'Nome completo*',
-                  hintText: " ",
+                  hintText: 'Ex.: Maria da Silva',
                   initialValue: customer?.name ?? '',
-                  prefixIcon: const Icon(
-                    Icons.person,
-                    color: Color(0xff1C5631),
-                  ),
                   onSaved: (value) => _formData['nome'] = value,
                   validator: (value) =>
                       validateRequired(value, 'Informe o nome completo.'),
                 ),
                 AppTextFormField(
                   labelText: 'Data de Nascimento *',
-                  hintText: 'dd/mm/aaaa',
+                  hintText: kFormDateHint,
                   initialValue: formatDateFromDateTime(customer?.dateOfBirth),
                   keyboardType: TextInputType.datetime,
                   inputFormatters: [FormatDateInput()],
@@ -153,6 +188,7 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'Email (opcional)',
+                  hintText: 'nome@exemplo.com',
                   initialValue: customer?.email ?? '',
                   keyboardType: TextInputType.emailAddress,
                   onSaved: (value) => _formData['email'] = value,
@@ -160,6 +196,7 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'Telefone *',
+                  hintText: kFormPhoneHint,
                   initialValue: customer?.phone ?? '',
                   keyboardType: TextInputType.phone,
                   inputFormatters: [FormatPhoneNumber()],
@@ -168,6 +205,7 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'CEP (opcional)',
+                  hintText: kFormCepHint,
                   initialValue: customer?.cep ?? '',
                   keyboardType: TextInputType.number,
                   inputFormatters: [CepInputFormatter()],
@@ -179,7 +217,7 @@ class _CustomerFormState extends State<CustomerForm> {
                   labelText: 'Estado *',
                   hintText: _locationsLoading
                       ? 'Carregando...'
-                      : 'Toque e digite para buscar',
+                      : 'Digite para buscar',
                   value: _selectedStateUf,
                   enabled: !_locationsLoading && !_isSubmitting,
                   options: _locations == null
@@ -209,7 +247,7 @@ class _CustomerFormState extends State<CustomerForm> {
                       ? 'Carregando...'
                       : _selectedStateUf == null
                       ? 'Selecione o estado primeiro'
-                      : 'Toque e digite para buscar',
+                      : 'Digite para buscar',
                   value: _selectedStateUf == null ? null : _selectedCity,
                   enabled:
                       !_locationsLoading &&
@@ -229,6 +267,7 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'Rua *',
+                  hintText: 'Nome da rua ou avenida',
                   initialValue: customer?.address ?? '',
                   keyboardType: TextInputType.text,
                   onSaved: (value) => _formData['rua'] = value,
@@ -237,6 +276,7 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'Número *',
+                  hintText: 'Ex.: 123 ou S/N',
                   initialValue: customer?.addressNumber ?? '',
                   keyboardType: TextInputType.number,
                   onSaved: (value) => _formData['numero'] = value,
@@ -245,6 +285,7 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'CPF *',
+                  hintText: kFormCpfHint,
                   initialValue: customer?.documentCPF ?? '',
                   keyboardType: TextInputType.number,
                   inputFormatters: [
@@ -257,11 +298,13 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'RG (opcional)',
-                  initialValue: customer?.documentRG ?? '',
+                  hintText: kFormRgHint,
+                  initialValue: formatRg(customer?.documentRG ?? ''),
                   keyboardType: TextInputType.number,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
-                    LengthLimitingTextInputFormatter(14),
+                    LengthLimitingTextInputFormatter(kRgMaxDigits),
+                    RgInputFormatter(),
                   ],
                   onSaved: (value) => _formData['rg'] = value,
                   validator: validateRg,

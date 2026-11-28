@@ -9,6 +9,9 @@ import 'package:flutter/services.dart';
 /// somente leitura...) possa ser alterada em um único lugar:
 /// [AppTextFormField.baseDecoration].
 ///
+/// [labelText] fica sempre visível acima do campo; [hintText] continua
+/// opcional dentro do input.
+///
 /// Exemplo de campo editável:
 /// ```dart
 /// AppTextFormField(
@@ -26,7 +29,7 @@ import 'package:flutter/services.dart';
 ///   readOnly: true,
 /// )
 /// ```
-class AppTextFormField extends StatelessWidget {
+class AppTextFormField extends StatefulWidget {
   /// Raio das bordas dos campos do app.
   static const BorderRadius _borderRadius = BorderRadius.all(
     Radius.circular(20),
@@ -127,47 +130,119 @@ class AppTextFormField extends StatelessWidget {
        );
 
   @override
+  State<AppTextFormField> createState() => _AppTextFormFieldState();
+}
+
+class _AppTextFormFieldState extends State<AppTextFormField> {
+  FocusNode? _ownedFocusNode;
+  bool _focused = false;
+
+  FocusNode get _focusNode => widget.focusNode ?? _ownedFocusNode!;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.focusNode == null) {
+      _ownedFocusNode = FocusNode();
+    }
+    _focused = _focusNode.hasFocus;
+    _focusNode.addListener(_handleFocus);
+  }
+
+  @override
+  void didUpdateWidget(covariant AppTextFormField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focusNode != widget.focusNode) {
+      (oldWidget.focusNode ?? _ownedFocusNode)?.removeListener(_handleFocus);
+      if (widget.focusNode == null) {
+        _ownedFocusNode ??= FocusNode();
+      } else {
+        _ownedFocusNode?.dispose();
+        _ownedFocusNode = null;
+      }
+      _focused = _focusNode.hasFocus;
+      _focusNode.addListener(_handleFocus);
+    }
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_handleFocus);
+    _ownedFocusNode?.dispose();
+    super.dispose();
+  }
+
+  void _handleFocus() {
+    final focused = _focusNode.hasFocus;
+    if (focused == _focused) return;
+    setState(() => _focused = focused);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final errorColor = Theme.of(context).colorScheme.error;
-    // `decoration` substitui [baseDecoration] apenas neste campo; rótulo,
-    // hint e ícones são sempre aplicados por cima.
-    final resolvedDecoration = (decoration ?? baseDecoration).copyWith(
-      labelText: labelText,
-      hintText: hintText,
-      prefixIcon: prefixIcon,
-      suffixIcon: suffixIcon,
-      errorBorder: OutlineInputBorder(
-        borderRadius: _borderRadius,
-        borderSide: BorderSide(color: errorColor),
-      ),
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: _borderRadius,
-        borderSide: BorderSide(color: errorColor, width: 2),
-      ),
+    final resolvedDecoration = (widget.decoration ?? AppTextFormField.baseDecoration)
+        .copyWith(
+          hintText: widget.hintText,
+          prefixIcon: widget.prefixIcon,
+          suffixIcon: widget.suffixIcon,
+          errorBorder: OutlineInputBorder(
+            borderRadius: AppTextFormField._borderRadius,
+            borderSide: BorderSide(color: errorColor),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: AppTextFormField._borderRadius,
+            borderSide: BorderSide(color: errorColor, width: 2),
+          ),
+        );
+
+    final labelStyle = Theme.of(context).textTheme.labelLarge?.copyWith(
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+      height: 1.1,
+      color: !widget.enabled
+          ? AppColors.text.withValues(alpha: 0.45)
+          : _focused
+          ? AppColors.primary
+          : AppColors.greenText,
     );
 
-    return TextFormField(
-      controller: controller,
-      initialValue: initialValue,
-      focusNode: focusNode,
-      keyboardType: keyboardType,
-      inputFormatters: inputFormatters,
-      validator: validator,
-      onSaved: onSaved,
-      onChanged: onChanged,
-      onFieldSubmitted: onFieldSubmitted,
-      readOnly: readOnly,
-      enabled: enabled,
-      obscureText: obscureText,
-      autofocus: autofocus,
-      maxLines: obscureText ? 1 : maxLines,
-      minLines: minLines,
-      maxLength: maxLength,
-      textCapitalization: textCapitalization,
-      textInputAction: textInputAction,
-      textAlign: textAlign,
-      autovalidateMode: autovalidateMode,
-      decoration: resolvedDecoration,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 16, right: 16, bottom: 6),
+          child: Text(
+            widget.labelText,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: labelStyle,
+          ),
+        ),
+        TextFormField(
+          controller: widget.controller,
+          initialValue: widget.controller == null ? widget.initialValue : null,
+          focusNode: _focusNode,
+          keyboardType: widget.keyboardType,
+          inputFormatters: widget.inputFormatters,
+          validator: widget.validator,
+          onSaved: widget.onSaved,
+          onChanged: widget.onChanged,
+          onFieldSubmitted: widget.onFieldSubmitted,
+          readOnly: widget.readOnly,
+          enabled: widget.enabled,
+          obscureText: widget.obscureText,
+          autofocus: widget.autofocus,
+          maxLines: widget.obscureText ? 1 : widget.maxLines,
+          minLines: widget.minLines,
+          maxLength: widget.maxLength,
+          textCapitalization: widget.textCapitalization,
+          textInputAction: widget.textInputAction,
+          textAlign: widget.textAlign,
+          autovalidateMode: widget.autovalidateMode,
+          decoration: resolvedDecoration,
+        ),
+      ],
     );
   }
 }

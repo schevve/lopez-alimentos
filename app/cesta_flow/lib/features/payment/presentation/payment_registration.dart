@@ -1,5 +1,6 @@
 import 'package:cesta_flow/core/app_data_refresh.dart';
 import 'package:cesta_flow/core/constants/colors/app_colors.dart';
+import 'package:cesta_flow/core/constants/util/form_field_hints.dart';
 import 'package:cesta_flow/core/constants/util/format_currency.dart';
 import 'package:cesta_flow/core/constants/util/input_formatters.dart';
 import 'package:cesta_flow/core/data/local/model/customer_model.dart';
@@ -237,42 +238,21 @@ class _PaymentRegistration extends State<PaymentRegistration> {
                       fontSize: 20,
                     ),
                   ),
-
-                  Text(
-                    "Cliente",
-                    style: TextStyle(
-                      color: AppColors.greenText,
-                      fontWeight: FontWeight(900),
-                    ),
-                  ),
                   CustomerSelectionCard(
                     name: customer?.name ?? 'Cliente #${sale.customerId}',
                     cpf: customer?.documentCPF,
                     showInitials: customer != null,
                     borderColor: AppColors.primary,
                   ),
-                  Text(
-                    "Data da compra",
-                    style: TextStyle(
-                      color: AppColors.greenText,
-                      fontWeight: FontWeight(900),
-                    ),
-                  ),
                   AppTextFormField(
                     labelText: 'Data da compra',
                     initialValue: _formatDate(sale.createdAt),
                     readOnly: true,
                   ),
-                  Text(
-                    "Valor do pagamento (R\$)",
-                    style: TextStyle(
-                      color: AppColors.greenText,
-                      fontWeight: FontWeight(900),
-                    ),
-                  ),
                   AppTextFormField(
                     controller: _amountController,
                     labelText: 'Valor do pagamento *',
+                    hintText: kFormMoneyHint,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
@@ -400,16 +380,10 @@ class _PaymentRegistration extends State<PaymentRegistration> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 4,
                   children: [
-                    Text(
-                      'Próxima visita',
-                      style: TextStyle(
-                        color: AppColors.greenText,
-                        fontWeight: FontWeight(900),
-                      ),
-                    ),
                     AppTextFormField(
                       controller: _nextVisitController,
                       labelText: 'Próxima visita *',
+                      hintText: kFormDateHint,
                       keyboardType: TextInputType.datetime,
                       inputFormatters: [FormatDate()],
                       validator: (value) {
