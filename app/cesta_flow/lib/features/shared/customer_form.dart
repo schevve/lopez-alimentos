@@ -3,8 +3,10 @@ import 'package:cesta_flow/core/constants/data/brazil_locations.dart';
 import 'package:cesta_flow/core/constants/util/customer_form_validators.dart';
 import 'package:cesta_flow/core/constants/util/format_cep.dart';
 import 'package:cesta_flow/core/constants/util/format_cpf.dart';
+import 'package:cesta_flow/core/constants/util/form_field_hints.dart';
 import 'package:cesta_flow/core/constants/util/format_date.dart';
 import 'package:cesta_flow/core/constants/util/format_phone.dart';
+import 'package:cesta_flow/core/constants/util/format_rg.dart';
 import 'package:cesta_flow/core/data/local/model/customer_model.dart';
 import 'package:cesta_flow/features/shared/app_dropdown_form_field.dart';
 import 'package:cesta_flow/features/shared/app_text_form_field.dart';
@@ -169,7 +171,7 @@ class _CustomerFormState extends State<CustomerForm> {
               children: [
                 AppTextFormField(
                   labelText: 'Nome completo*',
-                  hintText: " ",
+                  hintText: 'Ex.: Maria da Silva',
                   initialValue: customer?.name ?? '',
                   onSaved: (value) => _formData['nome'] = value,
                   validator: (value) =>
@@ -177,7 +179,7 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'Data de Nascimento *',
-                  hintText: 'dd/mm/aaaa',
+                  hintText: kFormDateHint,
                   initialValue: formatDateFromDateTime(customer?.dateOfBirth),
                   keyboardType: TextInputType.datetime,
                   inputFormatters: [FormatDateInput()],
@@ -186,6 +188,7 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'Email (opcional)',
+                  hintText: 'nome@exemplo.com',
                   initialValue: customer?.email ?? '',
                   keyboardType: TextInputType.emailAddress,
                   onSaved: (value) => _formData['email'] = value,
@@ -193,6 +196,7 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'Telefone *',
+                  hintText: kFormPhoneHint,
                   initialValue: customer?.phone ?? '',
                   keyboardType: TextInputType.phone,
                   inputFormatters: [FormatPhoneNumber()],
@@ -201,6 +205,7 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'CEP (opcional)',
+                  hintText: kFormCepHint,
                   initialValue: customer?.cep ?? '',
                   keyboardType: TextInputType.number,
                   inputFormatters: [CepInputFormatter()],
@@ -262,6 +267,7 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'Rua *',
+                  hintText: 'Nome da rua ou avenida',
                   initialValue: customer?.address ?? '',
                   keyboardType: TextInputType.text,
                   onSaved: (value) => _formData['rua'] = value,
@@ -270,6 +276,7 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'Número *',
+                  hintText: 'Ex.: 123 ou S/N',
                   initialValue: customer?.addressNumber ?? '',
                   keyboardType: TextInputType.number,
                   onSaved: (value) => _formData['numero'] = value,
@@ -278,6 +285,7 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'CPF *',
+                  hintText: kFormCpfHint,
                   initialValue: customer?.documentCPF ?? '',
                   keyboardType: TextInputType.number,
                   inputFormatters: [
@@ -290,11 +298,13 @@ class _CustomerFormState extends State<CustomerForm> {
                 ),
                 AppTextFormField(
                   labelText: 'RG (opcional)',
-                  initialValue: customer?.documentRG ?? '',
+                  hintText: kFormRgHint,
+                  initialValue: formatRg(customer?.documentRG ?? ''),
                   keyboardType: TextInputType.number,
                   inputFormatters: [
                     FilteringTextInputFormatter.digitsOnly,
                     LengthLimitingTextInputFormatter(14),
+                    RgInputFormatter(),
                   ],
                   onSaved: (value) => _formData['rg'] = value,
                   validator: validateRg,

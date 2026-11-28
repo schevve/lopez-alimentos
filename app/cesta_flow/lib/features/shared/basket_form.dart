@@ -1,4 +1,5 @@
 import 'package:cesta_flow/core/constants/colors/app_colors.dart';
+import 'package:cesta_flow/core/constants/util/form_field_hints.dart';
 import 'package:cesta_flow/core/constants/util/input_formatters.dart';
 import 'package:cesta_flow/core/data/local/model/basket_model.dart';
 import 'package:cesta_flow/features/shared/app_text_form_field.dart';
@@ -73,6 +74,7 @@ class _BasketFormState extends State<BasketForm> {
         children: [
           AppTextFormField(
             labelText: 'Nome da cesta*',
+            hintText: 'Ex.: Cesta básica família',
             controller: _nameController,
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
@@ -83,6 +85,7 @@ class _BasketFormState extends State<BasketForm> {
           ),
           AppTextFormField(
             labelText: 'Preço*',
+            hintText: kFormMoneyHint,
             controller: _priceController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             inputFormatters: [FormatMoney()],

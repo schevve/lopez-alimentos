@@ -1,5 +1,6 @@
 import 'package:cesta_flow/core/app_data_refresh.dart';
 import 'package:cesta_flow/core/constants/colors/app_colors.dart';
+import 'package:cesta_flow/core/constants/util/form_field_hints.dart';
 import 'package:cesta_flow/core/constants/util/format_currency.dart';
 import 'package:cesta_flow/core/constants/util/format_date.dart';
 import 'package:cesta_flow/core/constants/util/input_formatters.dart';
@@ -329,6 +330,7 @@ class _SaleRegistrationState extends State<SaleRegistration> {
                         AppTextFormField(
                           controller: _dateController,
                           labelText: 'Data da venda',
+                          hintText: kFormDateHint,
                           keyboardType: TextInputType.datetime,
                           inputFormatters: [FormatDate()],
                           onChanged: _onSaleDateChanged,
@@ -352,6 +354,7 @@ class _SaleRegistrationState extends State<SaleRegistration> {
                         AppTextFormField(
                           controller: _firstDueDateController,
                           labelText: 'Data do vencimento da primeira parcela',
+                          hintText: kFormDateHint,
                           keyboardType: TextInputType.datetime,
                           inputFormatters: [FormatDate()],
                           validator: (value) {
@@ -383,6 +386,7 @@ class _SaleRegistrationState extends State<SaleRegistration> {
                         AppTextFormField(
                           controller: _totalController,
                           labelText: 'Valor total da venda',
+                          hintText: kFormMoneyHint,
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),

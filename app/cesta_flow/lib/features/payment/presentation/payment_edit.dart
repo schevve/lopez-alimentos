@@ -1,5 +1,6 @@
 import 'package:cesta_flow/core/app_data_refresh.dart';
 import 'package:cesta_flow/core/constants/colors/app_colors.dart';
+import 'package:cesta_flow/core/constants/util/form_field_hints.dart';
 import 'package:cesta_flow/core/constants/util/format_currency.dart';
 import 'package:cesta_flow/core/constants/util/input_formatters.dart';
 import 'package:cesta_flow/core/data/local/model/customer_model.dart';
@@ -245,6 +246,7 @@ class _PaymentEditState extends State<PaymentEdit> {
         AppTextFormField(
           controller: controller,
           labelText: labelText,
+          hintText: kFormDateHint,
           keyboardType: TextInputType.datetime,
           inputFormatters: [FormatDate()],
           validator: (value) {
@@ -447,6 +449,7 @@ class _PaymentEditState extends State<PaymentEdit> {
                       AppTextFormField(
                         controller: _amountController,
                         labelText: 'Valor previsto *',
+                        hintText: kFormMoneyHint,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),

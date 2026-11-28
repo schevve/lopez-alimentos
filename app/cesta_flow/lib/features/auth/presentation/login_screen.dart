@@ -238,6 +238,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       onFieldSubmitted: (_) => _entrar(),
                                       validator: _validarSenha,
                                       decoration: _decoracaoCampo(
+                                        placeholder: 'Sua senha',
                                         suffixIcon: IconButton(
                                           tooltip: _senhaVisivel
                                               ? 'Ocultar senha'
