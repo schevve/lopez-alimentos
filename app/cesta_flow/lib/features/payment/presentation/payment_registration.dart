@@ -237,38 +237,16 @@ class _PaymentRegistration extends State<PaymentRegistration> {
                       fontSize: 20,
                     ),
                   ),
-
-                  Text(
-                    "Cliente",
-                    style: TextStyle(
-                      color: AppColors.greenText,
-                      fontWeight: FontWeight(900),
-                    ),
-                  ),
                   CustomerSelectionCard(
                     name: customer?.name ?? 'Cliente #${sale.customerId}',
                     cpf: customer?.documentCPF,
                     showInitials: customer != null,
                     borderColor: AppColors.primary,
                   ),
-                  Text(
-                    "Data da compra",
-                    style: TextStyle(
-                      color: AppColors.greenText,
-                      fontWeight: FontWeight(900),
-                    ),
-                  ),
                   AppTextFormField(
                     labelText: 'Data da compra',
                     initialValue: _formatDate(sale.createdAt),
                     readOnly: true,
-                  ),
-                  Text(
-                    "Valor do pagamento (R\$)",
-                    style: TextStyle(
-                      color: AppColors.greenText,
-                      fontWeight: FontWeight(900),
-                    ),
                   ),
                   AppTextFormField(
                     controller: _amountController,
@@ -400,13 +378,6 @@ class _PaymentRegistration extends State<PaymentRegistration> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: 4,
                   children: [
-                    Text(
-                      'Próxima visita',
-                      style: TextStyle(
-                        color: AppColors.greenText,
-                        fontWeight: FontWeight(900),
-                      ),
-                    ),
                     AppTextFormField(
                       controller: _nextVisitController,
                       labelText: 'Próxima visita *',

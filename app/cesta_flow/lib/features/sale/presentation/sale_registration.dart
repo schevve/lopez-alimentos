@@ -243,7 +243,7 @@ class _SaleRegistrationState extends State<SaleRegistration> {
                         spacing: 8,
                         children: [
                           const Text(
-                            'Cestas *',
+                            'Cestas',
                             style: TextStyle(
                               color: AppColors.greenText,
                               fontWeight: FontWeight.w900,
@@ -281,7 +281,7 @@ class _SaleRegistrationState extends State<SaleRegistration> {
                     spacing: 8,
                     children: [
                       const Text(
-                        'Quantidade de parcelas *',
+                        'Quantidade de parcelas',
                         style: TextStyle(
                           color: AppColors.greenText,
                           fontWeight: FontWeight.w900,
@@ -319,16 +319,16 @@ class _SaleRegistrationState extends State<SaleRegistration> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 8,
                       children: [
-                        const Text(
-                          'Data da venda',
-                          style: TextStyle(
-                            color: AppColors.greenText,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
+                        // const Text(
+                        //   'Data da venda',
+                        //   style: TextStyle(
+                        //     color: AppColors.greenText,
+                        //     fontWeight: FontWeight.w900,
+                        //   ),
+                        // ),
                         AppTextFormField(
                           controller: _dateController,
-                          labelText: 'Data da venda *',
+                          labelText: 'Data da venda',
                           keyboardType: TextInputType.datetime,
                           inputFormatters: [FormatDate()],
                           onChanged: _onSaleDateChanged,
@@ -342,16 +342,16 @@ class _SaleRegistrationState extends State<SaleRegistration> {
                             return null;
                           },
                         ),
-                        const Text(
-                          'Data do vencimento da primeira parcela',
-                          style: TextStyle(
-                            color: AppColors.greenText,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
+                        // const Text(
+                        //   'Data do vencimento da primeira parcela',
+                        //   style: TextStyle(
+                        //     color: AppColors.greenText,
+                        //     fontWeight: FontWeight.w900,
+                        //   ),
+                        // ),
                         AppTextFormField(
                           controller: _firstDueDateController,
-                          labelText: 'Data do vencimento da primeira *',
+                          labelText: 'Data do vencimento da primeira parcela',
                           keyboardType: TextInputType.datetime,
                           inputFormatters: [FormatDate()],
                           validator: (value) {
@@ -373,16 +373,16 @@ class _SaleRegistrationState extends State<SaleRegistration> {
                             return null;
                           },
                         ),
-                        const Text(
-                          'Valor total da venda (R\$)',
-                          style: TextStyle(
-                            color: AppColors.greenText,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
+                        // const Text(
+                        //   'Valor total da venda (R\$)',
+                        //   style: TextStyle(
+                        //     color: AppColors.greenText,
+                        //     fontWeight: FontWeight.w900,
+                        //   ),
+                        // ),
                         AppTextFormField(
                           controller: _totalController,
-                          labelText: 'Valor total da venda *',
+                          labelText: 'Valor total da venda',
                           keyboardType: const TextInputType.numberWithOptions(
                             decimal: true,
                           ),

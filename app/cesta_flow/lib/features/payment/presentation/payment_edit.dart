@@ -242,13 +242,6 @@ class _PaymentEditState extends State<PaymentEdit> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 4,
       children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: AppColors.greenText,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
         AppTextFormField(
           controller: controller,
           labelText: labelText,
@@ -446,24 +439,10 @@ class _PaymentEditState extends State<PaymentEdit> {
                         showInitials: customer != null,
                         borderColor: AppColors.primary,
                       ),
-                      const Text(
-                        'Data da compra',
-                        style: TextStyle(
-                          color: AppColors.greenText,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
                       AppTextFormField(
                         labelText: 'Data da compra',
                         initialValue: _formatDate(sale.createdAt),
                         readOnly: true,
-                      ),
-                      const Text(
-                        'Valor previsto (R\$)',
-                        style: TextStyle(
-                          color: AppColors.greenText,
-                          fontWeight: FontWeight.w900,
-                        ),
                       ),
                       AppTextFormField(
                         controller: _amountController,
