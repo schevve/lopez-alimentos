@@ -14,6 +14,10 @@ import 'package:flutter/services.dart';
 class CustomerForm extends StatefulWidget {
   final Customer? customer;
 
+  /// Valores iniciais de localização ao cadastrar um novo cliente.
+  final String? defaultState;
+  final String? defaultCity;
+
   final Future<void> Function(Map<String, dynamic> data) onSubmit;
 
   final Future<bool> Function()? canManageSalesOverride;
@@ -24,6 +28,8 @@ class CustomerForm extends StatefulWidget {
   const CustomerForm({
     super.key,
     this.customer,
+    this.defaultState,
+    this.defaultCity,
     this.canManageSalesOverride,
     required this.onSubmit,
     required this.buttonText,
@@ -53,23 +59,54 @@ class _CustomerFormState extends State<CustomerForm> {
     _loadLocations();
   }
 
+  @override
+  void didUpdateWidget(covariant CustomerForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final locations = _locations;
+    if (locations == null || widget.customer != null) return;
+    if (widget.defaultState == oldWidget.defaultState &&
+        widget.defaultCity == oldWidget.defaultCity) {
+      return;
+    }
+    setState(() => _resolveLocationSelection(locations));
+  }
+
+  void _resolveLocationSelection(BrazilLocations locations) {
+    final customer = widget.customer;
+    if (customer != null) {
+      _selectedStateUf = locations.resolveStateUf(customer.state);
+      if (_selectedStateUf != null) {
+        final rawCity = customer.city.trim();
+        _selectedCity =
+            locations.resolveCityName(_selectedStateUf!, rawCity) ??
+            (rawCity.isEmpty ? null : rawCity);
+      } else {
+        _selectedCity = null;
+      }
+      return;
+    }
+
+    _selectedStateUf = locations.resolveStateUf(widget.defaultState);
+    if (_selectedStateUf == null) {
+      _selectedCity = null;
+      return;
+    }
+    final rawCity = widget.defaultCity?.trim();
+    _selectedCity = locations.resolveCityName(_selectedStateUf!, rawCity);
+    if (_selectedCity == null &&
+        rawCity != null &&
+        rawCity.isNotEmpty) {
+      _selectedCity = rawCity;
+    }
+  }
+
   void _loadLocations() {
     BrazilLocations.load().then((locations) {
       if (!mounted) return;
-      final customer = widget.customer;
-      String? uf;
-      String? city;
-      if (customer != null) {
-        uf = locations.resolveStateUf(customer.state);
-        if (uf != null) {
-          city = locations.resolveCityName(uf, customer.city);
-        }
-      }
       setState(() {
         _locations = locations;
         _locationsLoading = false;
-        _selectedStateUf = uf;
-        _selectedCity = city;
+        _resolveLocationSelection(locations);
       });
     });
   }
@@ -80,7 +117,7 @@ class _CustomerFormState extends State<CustomerForm> {
     if (locations == null || uf == null) return const [];
 
     final cities = List<String>.from(locations.citiesFor(uf));
-    final legacyCity = widget.customer?.city;
+    final legacyCity = widget.customer?.city ?? widget.defaultCity;
     if (_selectedCity != null && !cities.contains(_selectedCity)) {
       cities.insert(0, _selectedCity!);
     } else if (_selectedCity == null &&

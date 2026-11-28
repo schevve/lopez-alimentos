@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:cesta_flow/core/constants/data/brazil_locations.dart';
 import 'package:cesta_flow/core/data/local/model/customer_model.dart';
 import 'package:cesta_flow/core/data/local/repository/customer_repository.dart';
 import 'package:cesta_flow/features/customer/presentation/customer_registration.dart';
@@ -9,6 +10,7 @@ import 'package:cesta_flow/features/shared/customer_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:objectbox/objectbox.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class _CustomerRepository extends CustomerRepository {
   final List<Customer> customers = [];
@@ -36,6 +38,18 @@ class _CustomerRepository extends CustomerRepository {
 
   @override
   Future<List<Customer>> getAllCustomers() async => List.of(customers);
+
+  @override
+  Future<Customer?> getLastRegisteredCustomer() async {
+    if (customers.isEmpty) return null;
+    final sorted = List<Customer>.from(customers)
+      ..sort((a, b) {
+        final byCreated = b.createdAt.compareTo(a.createdAt);
+        if (byCreated != 0) return byCreated;
+        return (b.id ?? 0).compareTo(a.id ?? 0);
+      });
+    return sorted.first;
+  }
 }
 
 Future<void> _fillCustomerForm(WidgetTester tester) async {
@@ -54,23 +68,33 @@ Future<void> _fillCustomerForm(WidgetTester tester) async {
     await tester.enterText(fields.at(index), value);
   }
 
-  await tester.ensureVisible(find.byKey(const Key('estado_dropdown')));
-  await tester.tap(find.byKey(const Key('estado_dropdown')));
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 350));
-  await tester.enterText(find.byKey(const Key('estado_dropdown')), 'paran');
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('Paraná').last);
-  await tester.pumpAndSettle();
+  final estado = tester.widget<TextField>(
+    find.byKey(const Key('estado_dropdown')),
+  );
+  final cidade = tester.widget<TextField>(
+    find.byKey(const Key('cidade_dropdown')),
+  );
+  if (estado.controller?.text.trim().isEmpty ?? true) {
+    await tester.ensureVisible(find.byKey(const Key('estado_dropdown')));
+    await tester.tap(find.byKey(const Key('estado_dropdown')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.enterText(find.byKey(const Key('estado_dropdown')), 'paran');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Paraná').last);
+    await tester.pumpAndSettle();
+  }
 
-  await tester.ensureVisible(find.byKey(const Key('cidade_dropdown')));
-  await tester.tap(find.byKey(const Key('cidade_dropdown')));
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 350));
-  await tester.enterText(find.byKey(const Key('cidade_dropdown')), 'toledo');
-  await tester.pumpAndSettle();
-  await tester.tap(find.text('Toledo').last);
-  await tester.pumpAndSettle();
+  if (cidade.controller?.text.trim().isEmpty ?? true) {
+    await tester.ensureVisible(find.byKey(const Key('cidade_dropdown')));
+    await tester.tap(find.byKey(const Key('cidade_dropdown')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.enterText(find.byKey(const Key('cidade_dropdown')), 'toledo');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Toledo').last);
+    await tester.pumpAndSettle();
+  }
 
   FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
@@ -81,7 +105,55 @@ Finder _submitButton() => find.descendant(
   matching: find.byType(FilledButton),
 );
 
+Customer _sampleCustomer({required int id, String name = 'Cliente anterior'}) {
+  return Customer(
+    id: id,
+    uuid: 'uuid-$id',
+    name: name,
+    dateOfBirth: DateTime(1990, 1, 1),
+    phone: '(45) 98888-0000',
+    address: 'Rua A',
+    addressNumber: '1',
+    city: 'Toledo',
+    state: 'PR',
+    documentCPF: '529.982.247-25',
+    createdAt: DateTime(2024, 6, id),
+  );
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await BrazilLocations.load();
+  });
+
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets(
+    'preenche estado e cidade com os do último cliente ao cadastrar',
+    (tester) async {
+      final repository = _CustomerRepository()
+        ..customers.add(_sampleCustomer(id: 1));
+      await tester.pumpWidget(
+        MaterialApp(home: CustomerRegistration(repository: repository)),
+      );
+      await tester.pumpAndSettle();
+
+      final estado = tester.widget<TextField>(
+        find.byKey(const Key('estado_dropdown')),
+      );
+      expect(estado.controller?.text, 'Paraná');
+      final cidade = tester.widget<TextField>(
+        find.byKey(const Key('cidade_dropdown')),
+      );
+      expect(cidade.controller?.text, 'Toledo');
+    },
+  );
+
   testWidgets('bloqueia novos envios enquanto o formulário está salvando', (
     tester,
   ) async {

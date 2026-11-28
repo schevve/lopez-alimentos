@@ -91,6 +91,30 @@ class CustomerRepository {
     }
   }
 
+  /// Cliente cadastrado mais recentemente (maior id local).
+  Future<Customer?> getLastRegisteredCustomer() async {
+    try {
+      final db = await _dbHelper.store;
+      final query = db
+          .box<Customer>()
+          .query(Customer_.isDeleted.equals(false))
+          .order(Customer_.id, flags: Order.descending)
+          .order(Customer_.createdAt, flags: Order.descending)
+          .build();
+      try {
+        query.limit = 1;
+        final results = query.find();
+        return results.isEmpty ? null : results.first;
+      } finally {
+        query.close();
+      }
+    } catch (error, stackTrace) {
+      debugPrint('[CustomerRepository.getLastRegisteredCustomer] $error');
+      debugPrint('$stackTrace');
+      return null;
+    }
+  }
+
   Future<int> updateCustomer(Customer value) => _updateCustomer(value);
 
   Future<int> updateCustomerWithSalesOverride(

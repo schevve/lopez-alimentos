@@ -1,4 +1,5 @@
 import 'package:cesta_flow/core/app_data_refresh.dart';
+import 'package:cesta_flow/core/data/local/customer_form_location_defaults.dart';
 import 'package:cesta_flow/core/constants/util/format_cpf.dart';
 import 'package:cesta_flow/core/constants/util/format_date.dart';
 import 'package:cesta_flow/core/data/local/model/customer_model.dart';
@@ -21,10 +22,13 @@ class CustomerRegistration extends StatefulWidget {
 
 class _CustomerRegistrationState extends State<CustomerRegistration> {
   late final CustomerRepository _customerRepository;
+  final _locationDefaults = CustomerFormLocationDefaults();
 
   Customer? _cliente;
   bool _carregando = false;
   String? _erroCarregamento;
+  String? _defaultState;
+  String? _defaultCity;
 
   @override
   void initState() {
@@ -34,6 +38,31 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
     if (widget.customerId != null) {
       _carregando = true;
       _carregarCliente();
+    } else {
+      _carregarDefaultsLocalizacao();
+    }
+  }
+
+  Future<void> _carregarDefaultsLocalizacao() async {
+    try {
+      final salvo = await _locationDefaults.read();
+      var state = salvo.state;
+      var city = salvo.city;
+      if (state == null && city == null) {
+        final ultimo = await _customerRepository.getLastRegisteredCustomer();
+        state = ultimo?.state;
+        city = ultimo?.city;
+      }
+      if (state != null && city != null) {
+        await _locationDefaults.save(state: state, city: city);
+      }
+      if (!mounted) return;
+      setState(() {
+        _defaultState = state;
+        _defaultCity = city;
+      });
+    } catch (error) {
+      debugPrint('Erro ao carregar localização padrão: $error');
     }
   }
 
@@ -90,6 +119,8 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
       ),
       body: CustomerForm(
         customer: _cliente,
+        defaultState: _defaultState,
+        defaultCity: _defaultCity,
         canManageSalesOverride: _customerRepository.canManageSalesOverride,
         onSubmit: isEditing ? _updateCustomer : _registerCustomer,
         buttonText: isEditing ? 'Salvar alterações' : 'Registrar cliente',
@@ -165,6 +196,11 @@ class _CustomerRegistrationState extends State<CustomerRegistration> {
 
       final customer = _customerFromForm(data);
       customer.id = await _customerRepository.registerCustomer(customer);
+
+      await _locationDefaults.save(
+        state: data['estado'].toString(),
+        city: data['cidade'].toString(),
+      );
 
       if (!mounted) return;
       notifyAppDataChanged();
