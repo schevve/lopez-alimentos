@@ -11,6 +11,7 @@ import 'package:cesta_flow/features/dashboard/presentation/widgets/metrics_row.d
 import 'package:cesta_flow/features/dashboard/presentation/widgets/payment_summary_card.dart';
 import 'package:cesta_flow/features/payment/presentation/payment_edit.dart';
 import 'package:cesta_flow/features/payment/presentation/payment_registration.dart';
+import 'package:cesta_flow/features/shared/info_table.dart';
 import 'package:cesta_flow/features/shared/top_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -207,31 +208,30 @@ class _PaymentDetailsState extends State<PaymentDetails> {
                 margin: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _InfoLine(
+                  child: InfoTable(
+                    rows: [
+                      (
                         label: 'Vencimento',
                         value: installment.dueDate == null
                             ? 'Não definido'
                             : _formatDate(installment.dueDate!),
                       ),
-                      _InfoLine(
+                      (
                         label: 'Data do pagamento',
                         value: installment.paymentDate == null
                             ? 'Não pago'
                             : _formatDate(installment.paymentDate!),
                       ),
                       if (installment.indicatedPaymentDate != null)
-                        _InfoLine(
+                        (
                           label: 'Visita indicada',
                           value: _formatDate(installment.indicatedPaymentDate!),
                         ),
-                      _InfoLine(
+                      (
                         label: 'Forma de pagamento',
                         value: installment.paymentMethod ?? '—',
                       ),
-                      _InfoLine(
+                      (
                         label: 'Registrado em',
                         value: _formatDate(installment.createdAt),
                       ),
@@ -375,20 +375,24 @@ class _PaymentDetailsState extends State<PaymentDetails> {
               ],
             ),
             const Divider(height: 24),
-            _InfoLine(
-              label: 'Cliente',
-              value:
-                  data.customer?.name ??
-                  (data.sale == null
-                      ? '—'
-                      : 'Cliente #${data.sale!.customerId}'),
+            InfoTable(
+              rows: [
+                (
+                  label: 'Cliente',
+                  value:
+                      data.customer?.name ??
+                      (data.sale == null
+                          ? '—'
+                          : 'Cliente #${data.sale!.customerId}'),
+                ),
+                if (data.sale != null)
+                  (
+                    label: 'Venda',
+                    value: 'Venda #${data.sale!.id ?? installment.saleId}',
+                  ),
+                (label: 'Parcela', value: parcelLabel),
+              ],
             ),
-            if (data.sale != null)
-              _InfoLine(
-                label: 'Venda',
-                value: 'Venda #${data.sale!.id ?? installment.saleId}',
-              ),
-            _InfoLine(label: 'Parcela', value: parcelLabel),
           ],
         ),
       ),
@@ -424,32 +428,6 @@ class _PaymentDetailsData {
   final int installmentsCount;
 }
 
-class _InfoLine extends StatelessWidget {
-  const _InfoLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 130,
-          child: Text(label, style: const TextStyle(color: Color(0xFF59665E))),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.w500),
-          ),
-        ),
-      ],
-    ),
-  );
-}
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({required this.title});
