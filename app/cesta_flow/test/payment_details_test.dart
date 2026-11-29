@@ -82,6 +82,9 @@ void main() {
 
     expect(find.text('Detalhes da parcela'), findsOneWidget);
     expect(find.text('Parcela #7'), findsOneWidget);
+    final avatarRect = tester.getRect(find.byType(CircleAvatar));
+    final titleRect = tester.getRect(find.text('Parcela #7'));
+    expect(titleRect.left - avatarRect.right, closeTo(12, 1));
     expect(find.text('Cliente de teste'), findsOneWidget);
     expect(find.text('Resumo da parcela'), findsOneWidget);
     expect(find.text('Valor previsto'), findsOneWidget);

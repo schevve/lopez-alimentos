@@ -189,7 +189,6 @@ class _SaleDetailsState extends State<SaleDetails> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const CircleAvatar(
                   backgroundColor: Color(0xFFE3F2E9),

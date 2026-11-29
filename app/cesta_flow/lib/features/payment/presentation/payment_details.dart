@@ -349,33 +349,28 @@ class _PaymentDetailsState extends State<PaymentDetails> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Stack(
-              alignment: Alignment.center,
+            Row(
               children: [
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: CircleAvatar(
-                    backgroundColor: Color(0xFFE3F2E9),
-                    foregroundColor: Color(0xFF1B4D31),
-                    child: Icon(Icons.payments_outlined),
+                const CircleAvatar(
+                  backgroundColor: Color(0xFFE3F2E9),
+                  foregroundColor: Color(0xFF1B4D31),
+                  child: Icon(Icons.payments_outlined),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Parcela #$displayId',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF18251F),
+                    ),
                   ),
                 ),
-                Text(
-                  'Parcela #$displayId',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF18251F),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: IconButton(
-                    tooltip: 'Editar parcela',
-                    onPressed: () => _onEditPaymentPressed(canEditPayment),
-                    icon: const Icon(Icons.edit_outlined),
-                  ),
+                IconButton(
+                  tooltip: 'Editar parcela',
+                  onPressed: () => _onEditPaymentPressed(canEditPayment),
+                  icon: const Icon(Icons.edit_outlined),
                 ),
               ],
             ),
