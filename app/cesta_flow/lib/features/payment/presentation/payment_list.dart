@@ -83,7 +83,7 @@ class _PaymentListState extends State<PaymentList> with AppDataRefreshListener {
       if (!mounted) return;
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Não foi possível carregar os pagamentos.';
+        _errorMessage = 'Não foi possível carregar as parcelas.';
       });
     }
   }
@@ -137,7 +137,7 @@ class _PaymentListState extends State<PaymentList> with AppDataRefreshListener {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF0FDF4),
-      appBar: const TopBar(pagTitle: 'Pagamentos', showDrawer: true),
+      appBar: const TopBar(pagTitle: 'Parcelas', showDrawer: true),
       body: RefreshIndicator(
         onRefresh: () => refreshWithRemoteSync(
           _loadPaymentsList,
@@ -232,8 +232,8 @@ class _PaymentListState extends State<PaymentList> with AppDataRefreshListener {
           padding: const EdgeInsets.symmetric(vertical: 32),
           child: Text(
             _searchController.text.trim().isEmpty
-                ? 'Nenhum pagamento registrado.'
-                : 'Nenhum pagamento encontrado para a busca.',
+                ? 'Nenhuma parcela registrada.'
+                : 'Nenhuma parcela encontrada para a busca.',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 14, color: Color(0xFF707070)),
           ),

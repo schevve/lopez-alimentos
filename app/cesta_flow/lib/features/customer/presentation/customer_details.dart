@@ -15,6 +15,7 @@ import 'package:cesta_flow/features/dashboard/presentation/widgets/metric_card.d
 import 'package:cesta_flow/features/dashboard/presentation/widgets/metrics_row.dart';
 import 'package:cesta_flow/features/dashboard/presentation/widgets/sale_card.dart';
 import 'package:cesta_flow/features/sale/presentation/sale_details.dart';
+import 'package:cesta_flow/features/shared/info_table.dart';
 import 'package:cesta_flow/features/shared/top_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -337,7 +338,6 @@ class _CustomerDetailsState extends State<CustomerDetails> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const CircleAvatar(
                   backgroundColor: Color(0xFFE3F2E9),
@@ -363,24 +363,28 @@ class _CustomerDetailsState extends State<CustomerDetails> {
               ],
             ),
             const Divider(height: 24),
-            _InfoLine(label: 'CPF', value: customer.documentCPF),
-            _InfoLine(label: 'Telefone', value: customer.phone),
-            if (customer.email?.isNotEmpty ?? false)
-              _InfoLine(label: 'E-mail', value: customer.email!),
-            _InfoLine(
-              label: 'Endereço',
-              value: address.isEmpty ? 'Não informado' : address,
+            InfoTable(
+              rows: [
+                (label: 'CPF', value: customer.documentCPF),
+                (label: 'Telefone', value: customer.phone),
+                if (customer.email?.isNotEmpty ?? false)
+                  (label: 'E-mail', value: customer.email!),
+                (
+                  label: 'Endereço',
+                  value: address.isEmpty ? 'Não informado' : address,
+                ),
+                (
+                  label: 'Data de nascimento',
+                  value: customer.dateOfBirth == null
+                      ? 'Não informada'
+                      : _formatDate(customer.dateOfBirth!),
+                ),
+                if (customer.isBlockedForSales)
+                  (label: 'Situação', value: 'Bloqueado'),
+                if (customer.id != null)
+                  (label: 'Código do cliente', value: '#${customer.id}'),
+              ],
             ),
-            _InfoLine(
-              label: 'Data de nascimento',
-              value: customer.dateOfBirth == null
-                  ? 'Não informada'
-                  : _formatDate(customer.dateOfBirth!),
-            ),
-            if (customer.isBlockedForSales)
-              const _InfoLine(label: 'Situação', value: 'Bloqueado'),
-            if (customer.id != null)
-              _InfoLine(label: 'Código do cliente', value: '#${customer.id}'),
           ],
         ),
       ),
@@ -653,32 +657,6 @@ class _MonthHeader extends StatelessWidget {
   );
 }
 
-class _InfoLine extends StatelessWidget {
-  const _InfoLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 130,
-          child: Text(label, style: const TextStyle(color: Color(0xFF59665E))),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.w500),
-          ),
-        ),
-      ],
-    ),
-  );
-}
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({required this.title});

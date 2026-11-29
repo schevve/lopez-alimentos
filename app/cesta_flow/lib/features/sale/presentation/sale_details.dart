@@ -9,6 +9,7 @@ import 'package:cesta_flow/core/data/local/repository/sale_repository.dart';
 import 'package:cesta_flow/features/dashboard/presentation/widgets/metric_card.dart';
 import 'package:cesta_flow/features/dashboard/presentation/widgets/metrics_row.dart';
 import 'package:cesta_flow/features/dashboard/presentation/widgets/payment_summary_card.dart';
+import 'package:cesta_flow/features/shared/info_table.dart';
 import 'package:cesta_flow/features/shared/top_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -189,7 +190,6 @@ class _SaleDetailsState extends State<SaleDetails> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const CircleAvatar(
                   backgroundColor: Color(0xFFE3F2E9),
@@ -210,11 +210,15 @@ class _SaleDetailsState extends State<SaleDetails> {
               ],
             ),
             const Divider(height: 24),
-            _InfoLine(
-              label: 'Cliente',
-              value: customer?.name ?? 'Cliente #${sale.customerId}',
+            InfoTable(
+              rows: [
+                (
+                  label: 'Cliente',
+                  value: customer?.name ?? 'Cliente #${sale.customerId}',
+                ),
+                (label: 'Data', value: _formatDate(sale.createdAt)),
+              ],
             ),
-            _InfoLine(label: 'Data', value: _formatDate(sale.createdAt)),
           ],
         ),
       ),
@@ -262,12 +266,13 @@ class _ProductCard extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
-            _InfoLine(label: 'Quantidade', value: '${line.quantity}'),
-            _InfoLine(
-              label: 'Preço da cesta',
-              value: formatCurrency(line.price),
+            InfoTable(
+              rows: [
+                (label: 'Quantidade', value: '${line.quantity}'),
+                (label: 'Preço da cesta', value: formatCurrency(line.price)),
+                (label: 'Total', value: formatCurrency(line.total)),
+              ],
             ),
-            _InfoLine(label: 'Total', value: formatCurrency(line.total)),
           ],
         ),
       ),
@@ -330,32 +335,6 @@ class _InstallmentCard extends StatelessWidget {
       '${date.month.toString().padLeft(2, '0')}/${date.year}';
 }
 
-class _InfoLine extends StatelessWidget {
-  const _InfoLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 130,
-          child: Text(label, style: const TextStyle(color: Color(0xFF59665E))),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.w500),
-          ),
-        ),
-      ],
-    ),
-  );
-}
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({required this.title});

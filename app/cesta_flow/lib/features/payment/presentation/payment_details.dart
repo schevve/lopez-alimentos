@@ -11,6 +11,7 @@ import 'package:cesta_flow/features/dashboard/presentation/widgets/metrics_row.d
 import 'package:cesta_flow/features/dashboard/presentation/widgets/payment_summary_card.dart';
 import 'package:cesta_flow/features/payment/presentation/payment_edit.dart';
 import 'package:cesta_flow/features/payment/presentation/payment_registration.dart';
+import 'package:cesta_flow/features/shared/info_table.dart';
 import 'package:cesta_flow/features/shared/top_bar.dart';
 import 'package:flutter/material.dart';
 
@@ -107,7 +108,7 @@ class _PaymentDetailsState extends State<PaymentDetails> {
         body = const Center(child: CircularProgressIndicator());
       } else if (snapshot.hasError) {
         body = _MessageState(
-          message: 'Não foi possível carregar os dados do pagamento.',
+          message: 'Não foi possível carregar os dados da parcela.',
           actionLabel: 'Tentar novamente',
           onAction: _reload,
         );
@@ -115,7 +116,7 @@ class _PaymentDetailsState extends State<PaymentDetails> {
         final data = snapshot.data!;
         final installment = data.installment;
         if (installment == null) {
-          body = const _MessageState(message: 'Pagamento não encontrado.');
+          body = const _MessageState(message: 'Parcela não encontrada.');
         } else {
           final isPaid = installment.isPaid;
           if (!isPaid) {
@@ -140,7 +141,7 @@ class _PaymentDetailsState extends State<PaymentDetails> {
               children: [
               _paymentHeader(data, canEditPayment: canEditPayment),
               const SizedBox(height: 20),
-              const _SectionTitle(title: 'Resumo do pagamento'),
+              const _SectionTitle(title: 'Resumo da parcela'),
               const SizedBox(height: 12),
               MetricsPanel(
                 child: LayoutBuilder(
@@ -207,31 +208,30 @@ class _PaymentDetailsState extends State<PaymentDetails> {
                 margin: EdgeInsets.zero,
                 child: Padding(
                   padding: const EdgeInsets.all(14),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _InfoLine(
+                  child: InfoTable(
+                    rows: [
+                      (
                         label: 'Vencimento',
                         value: installment.dueDate == null
                             ? 'Não definido'
                             : _formatDate(installment.dueDate!),
                       ),
-                      _InfoLine(
+                      (
                         label: 'Data do pagamento',
                         value: installment.paymentDate == null
                             ? 'Não pago'
                             : _formatDate(installment.paymentDate!),
                       ),
                       if (installment.indicatedPaymentDate != null)
-                        _InfoLine(
+                        (
                           label: 'Visita indicada',
                           value: _formatDate(installment.indicatedPaymentDate!),
                         ),
-                      _InfoLine(
+                      (
                         label: 'Forma de pagamento',
                         value: installment.paymentMethod ?? '—',
                       ),
-                      _InfoLine(
+                      (
                         label: 'Registrado em',
                         value: _formatDate(installment.createdAt),
                       ),
@@ -247,7 +247,7 @@ class _PaymentDetailsState extends State<PaymentDetails> {
 
       return Scaffold(
         backgroundColor: const Color(0xFFF0FDF4),
-        appBar: const TopBar(pagTitle: 'Detalhes do pagamento'),
+        appBar: const TopBar(pagTitle: 'Detalhes da parcela'),
         body: body,
         floatingActionButton: openPaymentSaleId == null
             ? null
@@ -349,51 +349,50 @@ class _PaymentDetailsState extends State<PaymentDetails> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Stack(
-              alignment: Alignment.center,
+            Row(
               children: [
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: CircleAvatar(
-                    backgroundColor: Color(0xFFE3F2E9),
-                    foregroundColor: Color(0xFF1B4D31),
-                    child: Icon(Icons.payments_outlined),
+                const CircleAvatar(
+                  backgroundColor: Color(0xFFE3F2E9),
+                  foregroundColor: Color(0xFF1B4D31),
+                  child: Icon(Icons.payments_outlined),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Parcela #$displayId',
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF18251F),
+                    ),
                   ),
                 ),
-                Text(
-                  'Pagamento #$displayId',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF18251F),
-                  ),
-                ),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: IconButton(
-                    tooltip: 'Editar pagamento',
-                    onPressed: () => _onEditPaymentPressed(canEditPayment),
-                    icon: const Icon(Icons.edit_outlined),
-                  ),
+                IconButton(
+                  tooltip: 'Editar parcela',
+                  onPressed: () => _onEditPaymentPressed(canEditPayment),
+                  icon: const Icon(Icons.edit_outlined),
                 ),
               ],
             ),
             const Divider(height: 24),
-            _InfoLine(
-              label: 'Cliente',
-              value:
-                  data.customer?.name ??
-                  (data.sale == null
-                      ? '—'
-                      : 'Cliente #${data.sale!.customerId}'),
+            InfoTable(
+              rows: [
+                (
+                  label: 'Cliente',
+                  value:
+                      data.customer?.name ??
+                      (data.sale == null
+                          ? '—'
+                          : 'Cliente #${data.sale!.customerId}'),
+                ),
+                if (data.sale != null)
+                  (
+                    label: 'Venda',
+                    value: 'Venda #${data.sale!.id ?? installment.saleId}',
+                  ),
+                (label: 'Parcela', value: parcelLabel),
+              ],
             ),
-            if (data.sale != null)
-              _InfoLine(
-                label: 'Venda',
-                value: 'Venda #${data.sale!.id ?? installment.saleId}',
-              ),
-            _InfoLine(label: 'Parcela', value: parcelLabel),
           ],
         ),
       ),
@@ -429,32 +428,6 @@ class _PaymentDetailsData {
   final int installmentsCount;
 }
 
-class _InfoLine extends StatelessWidget {
-  const _InfoLine({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 6),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: 130,
-          child: Text(label, style: const TextStyle(color: Color(0xFF59665E))),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: const TextStyle(fontWeight: FontWeight.w500),
-          ),
-        ),
-      ],
-    ),
-  );
-}
 
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle({required this.title});

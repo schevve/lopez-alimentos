@@ -176,7 +176,7 @@ class _DashboardState extends State<Dashboard> with AppDataRefreshListener {
                   MetricCard(
                     title: 'Pendências',
                     value: _metricValue(_overduePaymentsCount.toString()),
-                    subtitle: 'Pagamentos atrasados',
+                    subtitle: 'Parcelas atrasadas',
                     icon: Icons.warning,
                     iconColor: AppColors.primary,
                   ),
