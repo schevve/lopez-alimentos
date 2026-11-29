@@ -65,7 +65,7 @@ class _DashboardListsCarouselState extends State<DashboardListsCarousel> {
           children: [
             Expanded(
               child: _ListTabButton(
-                label: 'Pagamentos',
+                label: 'Parcelas',
                 selected: _selectedTab == DashboardListTab.payments,
                 onTap: () => _selectTab(DashboardListTab.payments),
               ),
@@ -157,7 +157,7 @@ class _DashboardListsCarouselState extends State<DashboardListsCarousel> {
     if (widget.paymentInstallments.isEmpty) {
       return const _CenteredMessage(
         child: Text(
-          'Nenhum pagamento registrado.',
+          'Nenhuma parcela registrada.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, color: Color(0xFF707070)),
         ),
@@ -177,7 +177,7 @@ class _DashboardListsCarouselState extends State<DashboardListsCarousel> {
         if (widget.hasMorePayments) ...[
           const SizedBox(height: 14),
           _ViewAllListButton(
-            label: 'Ver todos',
+            label: 'Ver todas',
             onPressed: widget.onViewAllPayments,
           ),
         ],

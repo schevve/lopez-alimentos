@@ -313,7 +313,7 @@ class _MainScreenState extends State<MainScreen> {
           const NavigationDrawerDestination(
             icon: Icon(Icons.payments_outlined, color: AppColors.white),
             label: Text(
-              'Pagamentos',
+              'Parcelas',
               style: TextStyle(color: AppColors.white),
             ),
           ),

@@ -107,7 +107,7 @@ class _PaymentDetailsState extends State<PaymentDetails> {
         body = const Center(child: CircularProgressIndicator());
       } else if (snapshot.hasError) {
         body = _MessageState(
-          message: 'Não foi possível carregar os dados do pagamento.',
+          message: 'Não foi possível carregar os dados da parcela.',
           actionLabel: 'Tentar novamente',
           onAction: _reload,
         );
@@ -115,7 +115,7 @@ class _PaymentDetailsState extends State<PaymentDetails> {
         final data = snapshot.data!;
         final installment = data.installment;
         if (installment == null) {
-          body = const _MessageState(message: 'Pagamento não encontrado.');
+          body = const _MessageState(message: 'Parcela não encontrada.');
         } else {
           final isPaid = installment.isPaid;
           if (!isPaid) {
@@ -140,7 +140,7 @@ class _PaymentDetailsState extends State<PaymentDetails> {
               children: [
               _paymentHeader(data, canEditPayment: canEditPayment),
               const SizedBox(height: 20),
-              const _SectionTitle(title: 'Resumo do pagamento'),
+              const _SectionTitle(title: 'Resumo da parcela'),
               const SizedBox(height: 12),
               MetricsPanel(
                 child: LayoutBuilder(
@@ -247,7 +247,7 @@ class _PaymentDetailsState extends State<PaymentDetails> {
 
       return Scaffold(
         backgroundColor: const Color(0xFFF0FDF4),
-        appBar: const TopBar(pagTitle: 'Detalhes do pagamento'),
+        appBar: const TopBar(pagTitle: 'Detalhes da parcela'),
         body: body,
         floatingActionButton: openPaymentSaleId == null
             ? null
@@ -361,7 +361,7 @@ class _PaymentDetailsState extends State<PaymentDetails> {
                   ),
                 ),
                 Text(
-                  'Pagamento #$displayId',
+                  'Parcela #$displayId',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 20,
@@ -372,7 +372,7 @@ class _PaymentDetailsState extends State<PaymentDetails> {
                 Align(
                   alignment: Alignment.centerRight,
                   child: IconButton(
-                    tooltip: 'Editar pagamento',
+                    tooltip: 'Editar parcela',
                     onPressed: () => _onEditPaymentPressed(canEditPayment),
                     icon: const Icon(Icons.edit_outlined),
                   ),

@@ -80,20 +80,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Detalhes do pagamento'), findsOneWidget);
-    expect(find.text('Pagamento #7'), findsOneWidget);
+    expect(find.text('Detalhes da parcela'), findsOneWidget);
+    expect(find.text('Parcela #7'), findsOneWidget);
     expect(find.text('Cliente de teste'), findsOneWidget);
-    expect(find.text('Resumo do pagamento'), findsOneWidget);
+    expect(find.text('Resumo da parcela'), findsOneWidget);
     expect(find.text('Valor previsto'), findsOneWidget);
     expect(find.text('R\$ 60,00'), findsWidgets);
     expect(find.text('Valor pago'), findsOneWidget);
     expect(find.text('R\$ 0,00'), findsOneWidget);
     expect(find.text('Parcela 2 de 2'), findsOneWidget);
     expect(find.text('Venda #11'), findsWidgets);
-    expect(find.byTooltip('Editar pagamento'), findsOneWidget);
+    expect(find.byTooltip('Editar parcela'), findsOneWidget);
     final editButton = tester
         .widgetList<IconButton>(find.byType(IconButton))
-        .firstWhere((button) => button.tooltip == 'Editar pagamento');
+        .firstWhere((button) => button.tooltip == 'Editar parcela');
     expect(editButton.onPressed, isNotNull);
     expect(find.text('Receber pagamento'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -125,10 +125,10 @@ void main() {
 
     final editButton = tester
         .widgetList<IconButton>(find.byType(IconButton))
-        .firstWhere((button) => button.tooltip == 'Editar pagamento');
+        .firstWhere((button) => button.tooltip == 'Editar parcela');
     expect(editButton.onPressed, isNotNull);
 
-    await tester.tap(find.byTooltip('Editar pagamento'));
+    await tester.tap(find.byTooltip('Editar parcela'));
     await tester.pump();
     expect(find.text('Não é possível editar parcelas pagas'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -147,7 +147,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Pagamento não encontrado.'), findsOneWidget);
+    expect(find.text('Parcela não encontrada.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

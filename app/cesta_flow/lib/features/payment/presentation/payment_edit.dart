@@ -163,7 +163,7 @@ class _PaymentEditState extends State<PaymentEdit> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _loadError = 'Não foi possível carregar o pagamento: $error';
+        _loadError = 'Não foi possível carregar a parcela: $error';
         _loading = false;
       });
     }
@@ -340,7 +340,7 @@ class _PaymentEditState extends State<PaymentEdit> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Não foi possível salvar o pagamento: $error')),
+        SnackBar(content: Text('Não foi possível salvar a parcela: $error')),
       );
     } finally {
       if (mounted) {
@@ -355,7 +355,7 @@ class _PaymentEditState extends State<PaymentEdit> {
       children: [
         Scaffold(
           backgroundColor: const Color(0xffF3FCF3),
-          appBar: const TopBar(pagTitle: 'Editar pagamento'),
+          appBar: const TopBar(pagTitle: 'Editar parcela'),
           body: _buildBody(),
         ),
         if (_isSubmitting) ...[
@@ -382,11 +382,11 @@ class _PaymentEditState extends State<PaymentEdit> {
     }
     final installment = _installment;
     if (installment == null) {
-      return const _MessageState(message: 'Pagamento não encontrado.');
+      return const _MessageState(message: 'Parcela não encontrada.');
     }
     if (_isPaidInstallment) {
       return const _MessageState(
-        message: 'Pagamentos já registrados não podem ser alterados.',
+        message: 'Parcelas já pagas não podem ser alteradas.',
       );
     }
     final sale = _sale;
@@ -562,7 +562,7 @@ class _PaymentEditLoading extends StatelessWidget {
               ),
             ),
             Text(
-              'Salvando pagamento...',
+              'Salvando parcela...',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
